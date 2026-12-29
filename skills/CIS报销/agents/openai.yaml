@@ -1,7 +1,7 @@
 interface:
   display_name: "CIS报销"
-  short_description: "按申请单整理归类零散发票、核对填写 CIS 招待费与出差报销单、补拍高德里程截图并跨机上传，绝不自动提交"
-  default_prompt: "请使用 $CIS报销 对照公司 CIS 申请单整理归类我的发票，并逐单填入招待费或出差报销表单、上传附件，保持全部单据未提交。"
+  short_description: "按申请单整理发票、经 Outlook 接口入票夹、填 CIS 招待与差旅报销并补高德截图，绝不自动提交"
+  default_prompt: "请使用 $CIS报销 对照公司 CIS 申请单整理归类发票，必要时经 Outlook/邮箱接口投递入票夹，再逐单填入招待费或出差报销单并保持未提交。"
 dependencies:
   tools:
     - type: "mcp"
