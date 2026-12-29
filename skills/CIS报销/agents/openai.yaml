@@ -1,0 +1,9 @@
+interface:
+  display_name: "CIS报销"
+  short_description: "核对填写 CIS 招待费与出差报销单、补拍高德里程截图并跨机上传附件，绝不自动提交"
+  default_prompt: "请使用 $CIS报销 核对并填写当前 CIS 招待费或出差报销单，完成附件上传与核验，保持全部单据未提交。"
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "chrome-devtools"
+      description: "通过 Chrome DevTools MCP 连接已登录 CIS 的 Chrome 页面并执行上传与表单核验"
