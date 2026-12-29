@@ -1,17 +1,17 @@
 ---
 name: CIS报销
-description: "CIS 招待费报销与出差报销工作流。用户提供 CIS 报销任务单、差旅发票包、小票/通行费 PDF，或要求通过 Chrome DevTools 核对填写 CIS 报销单时使用；含 MSAL 白屏自愈、招待费原地保存、差旅活表单逐单注入、私车高德最长高速里程截图、os.tmpdir() 跨机上传与跨流程草稿保护；绝不自动提交。"
+description: "CIS 招待费报销与出差报销工作流。用户提供零散发票/小票/通行费 PDF 要求按公司申请单整理归类，或通过 Chrome DevTools 核对填写 CIS 报销单时使用；含按申请单自动分拣对账、MSAL 白屏自愈、招待费原地保存、差旅活表单逐单注入、高德最长高速里程截图、os.tmpdir() 跨机上传与跨流程草稿保护；绝不自动提交。"
 ---
 
 # CIS报销
 
-在已登录 CIS（易正 YZSoft BPM + uni-app Hash 路由）的 Chrome 浏览器中，通过 `chrome-devtools-mcp` 完成**招待费报销（`Entertainment Reimbursement`）**与**出差报销（`Travel Reimbursement`）**的核对、填写、附件上传与写后核验。
+在已登录 CIS（易正 YZSoft BPM + uni-app Hash 路由）的 Chrome 浏览器中，通过 `chrome-devtools-mcp` 完成**原始发票按申请单整理归类**、**招待费报销（`Entertainment Reimbursement`）**与**出差报销（`Travel Reimbursement`）**的核对、填写、附件上传与写后核验。
 
 ## 硬红线
 
 1. **绝不自动提交**：严禁调用 `Method: "Post"`、审批接口或点击页面「提交」按钮；最终提交始终由用户人工确认。
 2. **跨流程草稿防误删**：仅在 100% 确认目标草稿属于当前任务且可安全移除时才调用 `DeleteDrafts`；每次删除前、后必须断言其他流程（如招待费、出差申请）的 `DraftID` 排序集合 100% 一致，存疑或已提交单据严禁删除。
-3. **缺信息即暂停，不猜不编**：不猜测缺失的人数、单位、事由、金额、交易号或常驻出发地；表单内不留占位备注。
+3. **缺信息即暂停，不猜不编**：不猜测缺失的人数、单位、事由、金额、交易号、模糊票面或常驻出发地；表单内不留占位备注。
 4. **严禁绕过验证门禁**：登录过期或高德地图等外部站点触发验证码/滑块时，立即停止并交由用户处理。
 5. **凭据保密**：不在回复、日志或文件中回显任何 `token`、`idToken`、Cookie 或授权码。
 
@@ -19,14 +19,16 @@ description: "CIS 招待费报销与出差报销工作流。用户提供 CIS 报
 
 | 用户任务 | 执行模式 | 按需读取 |
 | --- | --- | --- |
+| 丢来一堆未分类发票/小票/水单/通行费 ZIP，要求对照公司申请单整理归类、对账分拣 | **前置/独立阶段：发票整理归类** | [原始发票按申请单整理归类指南](references/invoice-triage.md)、[CIS 接口与字段说明](references/cis-api-and-fields.md) |
 | 招待费任务单、餐饮小票、外部医生名单、美团订单 | **模式 A：招待费报销** | [CIS 接口与字段说明](references/cis-api-and-fields.md) |
 | 出差报销发票包、出差申请单关联、加油票/通行费 PDF、高德里程截图 | **模式 B：出差报销** | [出差报销工作流与高德里程截图指南](references/travel-reimbursement.md)、[CIS 接口与字段说明](references/cis-api-and-fields.md) |
 | 需要将本地文件或截图经 `chrome-devtools-mcp` 上传至 CIS | 通用上传能力 | [Chrome DevTools 跨机文件上传指南](references/chrome-devtools-upload.md) |
 
 ## 必要输入
 
+- **发票整理归类（前置/独立）**：用户收集的原始发票、小票、水单或通行费压缩包（可零散未分类），以及已登录 CIS 的 Chrome 标签页（用于读取公司申请单与票夹锚点）。
 - **模式 A（招待费）**：招待费任务单（饭店、总人数、外部人员姓名、单位、事由及特殊口径）+ 小票照片/发票。
-- **模式 B（出差报销）**：待关联发票包或票据清单 + 私车公用常驻出发/返回地（有加油票时首次确认，同批复用）+ 特殊口径（如超预算说明）。
+- **模式 B（出差报销）**：已确认的归类对账单或待关联票据清单 + 私车公用常驻出发/返回地（有加油票时首次确认，同批复用）+ 特殊口径（如超预算说明）。
 - **共用**：Chrome 中已登录 CIS 的标签页（`chrome-devtools-mcp` 可访问）。
 
 缺少任一关键输入时，先列明缺口询问用户，不盲目填单。
@@ -36,6 +38,15 @@ description: "CIS 招待费报销与出差报销工作流。用户提供 CIS 报
 调用 `list_pages` 定位 CIS 页面。若停在 `#/code=...` 白屏页且 `sessionStorage`/`localStorage` 登录态有效，直接导航至 `#/` 恢复首页；若跳转至微软登录页或接口返回未登录，暂停请用户手动登录。
 
 - 依据：契约式前置校验，避免在假白屏、未初始化深链或失效会话上操作。
+
+## 前置/独立阶段：原始发票按申请单整理归类
+
+若用户提供的是一堆未按申请单分好的原始发票/小票/通行费压缩包，先按 [原始发票按申请单整理归类指南](references/invoice-triage.md) 执行：
+1. 同步拉取 CIS 待报销申请单（`V_FI_GetTAApply` + `GetFormReadData(TA_TaskID)` → `BT_PUR_TA_DTL`）、电子票夹（`V_FI_GetUnUsedInvoice`）与信用卡流水（`BusiTranList`），并逐一解析本地 PDF/ZIP/图片提取真实消费日、金额、销方与起止站；
+2. 按「真实发生日 + 城市/行程段 → 信用卡消费日/合并刷卡配对 → 冲突与悬空熔断进待确认池」三层规则归类，主动捞出票夹漏网发票并标注 `票夹已绑` / `未入票夹` / `超预算` / `缺水单`；
+3. 先交付《发票归类对账单》（含待确认池），**经用户确认后再进入模式 A 或模式 B 逐单填报上传**（用户只要归类结果时到此结束）。
+
+- 依据：单一事实来源与人机确认门禁，阻断集中补开/重开票错配与批量返工。
 
 ---
 
@@ -77,7 +88,7 @@ description: "CIS 招待费报销与出差报销工作流。用户提供 CIS 报
 详尽接口、Vue 3 注入字段、高德 URL 与异常处理见 [出差报销工作流与高德里程截图指南](references/travel-reimbursement.md)。
 
 ### B1. 只读对账与票夹优先去重
-按当前员工号只读查询 `V_FI_GetTAApply`（核对 `SerialNum`）、`V_FI_GetUnUsedInvoice`（卖方字段 `SSFMC`）、`GetFormReadData(TA_TaskID)`（取 `BT_PUR_TA_DTL` 行程段）、`BusiTranList` 及既有备份草稿：
+如尚未完成前置归类，先按 [原始发票按申请单整理归类指南](references/invoice-triage.md) 对照公司申请单完成分拣并获用户确认。随后按当前员工号核对 `V_FI_GetTAApply`（`SerialNum`）、`V_FI_GetUnUsedInvoice`（卖方字段 `SSFMC`）、`GetFormReadData(TA_TaskID)`（取 `BT_PUR_TA_DTL` 行程段）、`BusiTranList` 及既有备份草稿：
 - 已入票夹发票直接绑定 `InvoiceID`，不重复上传本地副本；临载入前已异步入票夹者自动切换为票夹绑定并移除多余本地附件；
 - 未入票夹票据（通行费电子发票 PDF、酒店水单）经 `os.tmpdir()` 上传并挂 `fileid`。
 

@@ -1,6 +1,6 @@
 # CIS 出差报销工作流与高德里程截图指南
 
-适用于 CISWebPro 的 `Travel Reimbursement`（出差报销）流程。全程只将核对完整的数据注入当前活表单供用户人工确认与提交，**严禁调用 `Method: "Post"` 或点击「提交」按钮**。
+适用于 CISWebPro 的 `Travel Reimbursement`（出差报销）流程。如用户直接提供零散未分类票据，先按 [原始发票按申请单整理归类指南](invoice-triage.md) 对照 `V_FI_GetTAApply` 与 `BT_PUR_TA_DTL` 完成归类对账并经用户确认，再进入下方逐单活表单注入闭环。全程只将核对完整的数据注入当前活表单供用户人工确认与提交，**严禁调用 `Method: "Post"` 或点击「提交」按钮**。
 
 ## 1. 活表单逐单闭环（绕开前端草稿缺陷）
 
