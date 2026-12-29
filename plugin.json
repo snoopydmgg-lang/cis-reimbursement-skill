@@ -1,0 +1,13 @@
+{
+  "name": "cis-reimbursement",
+  "displayName": "CIS报销",
+  "version": "1.0.0",
+  "description": "CIS 招待费报销与出差报销插件：支持零散发票按公司申请单整理归类、调用 Outlook/邮箱接口投递入票夹、招待费原地保存、差旅活表单注入、私车高德最长高速里程截图与跨机免配置上传，绝不自动提交。",
+  "logo": "assets/logo.svg",
+  "repository": "https://github.com/snoopydmgg-lang/cis-reimbursement-skill",
+  "suggestedPrompts": [
+    "把这堆零散发票按我 CIS 里的申请单整理归类，先给我看对账单再逐单填报",
+    "核对并填写我当前 CIS 里的招待费报销草稿，上传小票并原地保存",
+    "帮我把未入票夹的电子发票通过我的 Outlook 插件投递进公司票夹，并核对同步状态"
+  ]
+}

@@ -1,26 +1,39 @@
-# CIS报销
+# CIS报销（Antigravity 插件 / Agent Skill）
 
-CIS 招待费报销与出差报销工作流。用户提供零散发票/小票/通行费 PDF 要求按公司申请单整理归类、通过 Outlook/邮箱接口投递入票夹，或通过 Chrome DevTools 核对填写 CIS 报销单时使用；含自动分拣对账、入票夹插件接口、MSAL 白屏自愈、招待费原地保存、差旅活表单注入、高德最长高速里程截图、os.tmpdir() 跨机上传与跨流程草稿保护；绝不自动提交。
+CIS 招待费报销与出差报销工作流。支持将零散发票/小票/通行费 PDF 按公司 CIS 申请单整理归类、调用用户自装的 Outlook/邮箱插件投递入票夹、招待费原地保存、差旅活表单逐单注入、私车高德最长高速里程截图与 `os.tmpdir()` 跨机免配置上传；**绝不自动提交**。
 
-## 安装
+## 安装方式
+
+### 方式 1：Antigravity 原生插件（推荐，支持 `@CIS报销` 直接呼出）
+
+- **Windows PowerShell**：
+  ```powershell
+  git clone https://github.com/snoopydmgg-lang/cis-reimbursement-skill.git "$env:USERPROFILE\.gemini\config\plugins\cis-reimbursement"
+  ```
+- **macOS / Linux**：
+  ```bash
+  git clone https://github.com/snoopydmgg-lang/cis-reimbursement-skill.git "$HOME/.gemini/config/plugins/cis-reimbursement"
+  ```
+
+安装后在对话框输入 `@CIS报销`（或 `@cis-reimbursement`）即可直接呼出；若未立即出现在 `@` 菜单中，刷新界面或重启一次 Antigravity。
+
+### 方式 2：通用 Agent Skills（适用于 Claude Code / Codex / Cursor 等）
 
 ```bash
 npx -y skills add snoopydmgg-lang/cis-reimbursement-skill -g --all
 ```
 
-## 使用
+## 使用示例
 
-安装后，可以这样开始：
-
-> 请使用 $CIS报销 对照公司 CIS 申请单整理归类发票，必要时经 Outlook/邮箱接口投递入票夹，再逐单填入招待费或出差报销单并保持未提交。
+> @CIS报销 把这堆零散发票按我 CIS 里的申请单整理归类，先给我看《发票归类对账单》，我确认后再逐单填入报销表单并上传附件，保持全部单据未提交。
 
 ## 运行依赖
 
-- 支持 Agent Skills 的客户端
-- 工具依赖：chrome-devtools
-- Node.js 18+（用于运行 scripts/stage_for_devtools_upload.mjs 跨机免配置上传脚本）
-- 可选：用户自行部署的 Outlook 插件（用于调用「入票夹」接口，无插件时可回退至 Outlook 网页版草稿）
+- Antigravity（插件模式）或支持 Agent Skills 的客户端
+- 工具依赖：`chrome-devtools` MCP
+- Node.js 18+（用于运行 `skills/CIS报销/scripts/stage_for_devtools_upload.mjs` 跨机免配置上传脚本）
+- 可选：用户自行部署的 Outlook 插件（用于调用「入票夹」接口；无插件时可回退至 Outlook 网页版草稿）
 
-## 内容
+## 隐私与安全
 
-本仓库只发布运行这个 Skill 所需的文件。本地评测样本、预期答案、个人收票配置和运行记录不包含在公开包中。
+本仓库仅包含运行插件与 Skill 所需文件，不包含任何个人邮箱、公司域名、工号、本地收票配置、评测样本或运行记录。
